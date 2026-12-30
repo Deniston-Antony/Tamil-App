@@ -25,11 +25,11 @@ extension Library {
         if role == .expert {
             guard group != nil else { throw AppError.missing("துறையைத் தேர்ந்தெடுங்கள். Please choose the expert's field.") }
             guard !qualification.isEmpty else { throw AppError.missing("தகுதியை எழுதுங்கள். Please enter the expert's qualification.") }
-            guard pin.count >= 4 else { throw AppError.missing("குறைந்தது 4 எழுத்து PIN தேவை. Experts sign with a PIN of at least 4 characters.") }
+            guard pin.count >= Signing.shortestPIN else { throw AppError.missing("குறைந்தது \(Signing.shortestPIN) எழுத்து PIN தேவை. Experts sign with a PIN of at least \(Signing.shortestPIN) characters.") }
         }
         var salt: Data?, check: Data?, publicKey: Data?, sealed: Data?
         if !pin.isEmpty {
-            guard pin.count >= 4 else { throw AppError.missing("PIN குறைந்தது 4 எழுத்து இருக்க வேண்டும். A PIN needs at least 4 characters.") }
+            guard pin.count >= Signing.shortestPIN else { throw AppError.missing("PIN குறைந்தது \(Signing.shortestPIN) எழுத்து இருக்க வேண்டும். A PIN needs at least \(Signing.shortestPIN) characters.") }
             let s = Signing.newSalt(), key = try Signing.key(from: pin, salt: s)
             salt = s; check = Signing.check(key)
             if role == .expert {
@@ -46,18 +46,38 @@ extension Library {
     /// Hides the profile. Its past reviews and certificates stay.
     public func removeProfile(_ profile: Profile) throws { try db.rows("UPDATE profile SET removed = 1 WHERE id = ?", [profile.id]) }
 
-    public func setSignature(_ png: Data?, for profile: Profile) throws { try db.rows("UPDATE profile SET signature = ? WHERE id = ?", [png, profile.id]) }
+    /// Who the app opens with: the last person who used it, or else the first one. Never someone with a PIN, because nobody has typed it yet.
+    public func profileToOpen(last: Int64? = nil) throws -> Profile? {
+        let open = try profiles().filter { !$0.hasPIN }
+        return open.first { $0.id == last } ?? open.first
+    }
+
+    /// The picture of a signature is printed on certificates, so changing it needs the PIN.
+    public func setSignature(_ png: Data?, for profile: Profile, pin: String) throws {
+        guard try isRight(pin: pin, for: profile) else { throw AppError.wrongPIN }
+        try db.rows("UPDATE profile SET signature = ? WHERE id = ?", [png, profile.id])
+    }
 
     public func isRight(pin: String, for profile: Profile) throws -> Bool {
         guard let row = try db.rows("SELECT pin_salt, pin_check FROM profile WHERE id = ?", [profile.id]).first else { return false }
-        guard let salt = row.data("pin_salt"), let check = row.data("pin_check") else { return true }
-        return Signing.check(try Signing.key(from: pin, salt: salt)) == check
+        return try row.data("pin_check") == nil || key(row, pin: pin) != nil
+    }
+
+    /// The key made from a PIN, or nil if the PIN is wrong. Profiles made with version 1.0 used fewer rounds.
+    private func key(_ row: SQLRow, pin: String) throws -> SymmetricKey? {
+        guard let salt = row.data("pin_salt"), let check = row.data("pin_check") else { return nil }
+        for rounds in [Signing.rounds, Signing.oldRounds] {
+            let key = try Signing.key(from: pin, salt: salt, rounds: rounds)
+            if Signing.check(key) == check { return key }
+        }
+        return nil
     }
 
     private func signingKey(_ profile: Profile, pin: String) throws -> Curve25519.Signing.PrivateKey {
-        guard let row = try db.rows("SELECT pin_salt, sealed_key FROM profile WHERE id = ? AND removed = 0", [profile.id]).first,
-              let salt = row.data("pin_salt"), let sealed = row.data("sealed_key") else { throw AppError.notAllowed("Only an expert profile can sign.") }
-        return try Signing.open(sealed, with: Signing.key(from: pin, salt: salt))
+        guard let row = try db.rows("SELECT pin_salt, pin_check, sealed_key FROM profile WHERE id = ? AND removed = 0", [profile.id]).first,
+              let sealed = row.data("sealed_key") else { throw AppError.notAllowed("Only an expert profile can sign.") }
+        guard let key = try key(row, pin: pin) else { throw AppError.wrongPIN }
+        return try Signing.open(sealed, with: key)
     }
 }
 
@@ -71,7 +91,12 @@ extension Library {
         for path in [\Word.country, \.region, \.locality, \.religion, \.community, \.note] as [WritableKeyPath<Word, String>] { word[keyPath: path] = TamilText.tidy(word[keyPath: path]) }
         guard TamilText.hasTamil(word.tamil) else { throw AppError.missing("சொல்லைத் தமிழில் எழுதுங்கள். Please write the word in Tamil letters.") }
         guard !word.english.isEmpty || !word.explanation.isEmpty else { throw AppError.missing("பொருளை எழுதுங்கள். Please add a meaning in English or Tamil.") }
-        if word.meanings.isEmpty || word.isYours { word.meanings = word.english.isEmpty ? [] : [word.english] }
+        // The word page lists the meanings one by one, so they follow the English line when an author corrects it.
+        if word.meanings.isEmpty || word.isYours {
+            word.meanings = word.english.isEmpty ? [] : [word.english]
+        } else if let before = try self.word(word.key), TamilText.tidy(before.english) != word.english {
+            word.meanings = word.english.components(separatedBy: "; ").filter { !$0.isEmpty }
+        }
     }
 
     /// Step 2: anyone can add a word. It then waits for an author.
@@ -218,14 +243,17 @@ extension Library {
     /// Checks the signature against the word as it is now, so edits made outside the app are caught too.
     public func check(_ word: Word) throws -> CertificateCheck {
         guard let id = word.userID, let row = try db.rows("""
-            SELECT a.*, c.number AS number, c.expert AS expert, c.qualification AS qualification FROM approval a JOIN certificate c ON c.id = a.certificate_id
+            SELECT a.*, c.number AS number, c.expert AS expert, c.qualification AS qualification, c.grp AS grp, c.at AS signed, p.public_key AS own_key
+            FROM approval a JOIN certificate c ON c.id = a.certificate_id JOIN profile p ON p.id = c.profile_id
             WHERE a.word_id = ? ORDER BY a.id DESC LIMIT 1
             """, [id]).first else { return .none }
         let payload = row.string("payload"), number = row.string("number")
-        guard row.bool("current"), let signature = row.data("signature"), let publicKey = row.data("public_key"),
+        guard row.bool("current"), let signature = row.data("signature"), let publicKey = row.data("public_key"), publicKey == row.data("own_key"),
               Signing.isValid(signature, for: payload, publicKey: publicKey),
               let decoded = try? JSONDecoder().decode(Payload.self, from: Data(payload.utf8)),
-              let now = try self.word(word.key), decoded.word == now.signedContent, decoded.certificate == number
+              let now = try self.word(word.key), decoded.word == now.signedContent, decoded.certificate == number,
+              decoded.expert == row.string("expert"), decoded.qualification == row.string("qualification"), decoded.group == row.string("grp"),
+              decoded.date == Date(timeIntervalSince1970: row.double("signed")).formatted(.iso8601)
         else { return .changed(number: number) }
         return .valid(number: number, expert: decoded.expert, qualification: decoded.qualification, at: Date(timeIntervalSince1970: row.double("at")))
     }

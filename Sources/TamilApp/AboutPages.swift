@@ -84,7 +84,7 @@ struct NewProfile: View {
             }
             if role != .contributor {
                 HStack(alignment: .top, spacing: 14) {
-                    Field(label: Bilingual("PIN", role == .expert ? "at least 4 characters" : "optional"), required: role == .expert) { SecureField("", text: $pin) }
+                    Field(label: Bilingual("PIN", role == .expert ? "at least 6 letters or numbers" : "optional, at least 6 letters or numbers"), required: role == .expert) { SecureField("", text: $pin) }
                     Field(label: Bilingual("மீண்டும் PIN", "PIN again")) { SecureField("", text: $again) }
                 }
                 Text("PIN-ஐ மறந்தால் மீட்க முடியாது. A forgotten PIN cannot be recovered; you would make a new profile.").font(.caption).foregroundStyle(.secondary)
@@ -108,30 +108,37 @@ struct SignatureSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var lines: [[CGPoint]] = []
     @State private var choosing = false
+    @State private var pin = ""
+    @State private var problem = ""
     private let size = CGSize(width: 460, height: 150)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             TwoLines(text: Bilingual("\(profile.name) கையொப்பம்", "Signature of \(profile.name)"), size: 17)
-            Text("பெட்டிக்குள் இழுத்துக் கையொப்பமிடுங்கள். Drag inside the box to sign. It is printed on your certificates.").font(.caption).foregroundStyle(.secondary)
+            Text("பெட்டிக்குள் இழுத்துக் கையொப்பமிடுங்கள். Drag inside the box to sign. It is printed on your certificates.").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             drawing.frame(width: size.width, height: size.height).background(.white).clipShape(RoundedRectangle(cornerRadius: 8)).overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(nsColor: .separatorColor)))
                 .gesture(DragGesture(minimumDistance: 0).onChanged { v in
                     if v.translation == .zero { lines.append([v.location]) } else if !lines.isEmpty { lines[lines.count - 1].append(v.location) }
                 })
             HStack {
+                SecureField("PIN", text: $pin).textFieldStyle(.roundedBorder).frame(width: 130)
+                Text(problem.isEmpty ? "கையொப்பத்தை மாற்ற உங்கள் PIN தேவை. Your PIN is needed to change the signature." : problem)
+                    .font(.caption).foregroundStyle(problem.isEmpty ? Color.secondary : .brick).fixedSize(horizontal: false, vertical: true)
+            }
+            HStack {
                 Button("அழி · Clear") { lines = [] }.disabled(lines.isEmpty)
-                Button("படம் தேர்ந்தெடு · Choose a picture") { choosing = true }
+                Button("படம் தேர்ந்தெடு · Choose a picture") { choosing = true }.disabled(pin.isEmpty)
                 Spacer()
                 Button("வேண்டாம் · Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("சேமி · Save") { let r = ImageRenderer(content: drawing.frame(width: size.width, height: size.height)); r.scale = 2; if let i = r.cgImage { save(Pictures.png(i)) } }
-                    .buttonStyle(.borderedProminent).disabled(lines.isEmpty)
+                    .buttonStyle(.borderedProminent).disabled(lines.isEmpty || pin.isEmpty)
             }
         }
-        .padding(20)
+        .padding(20).frame(width: 600)
         .fileImporter(isPresented: $choosing, allowedContentTypes: [.image]) { r in
             guard case .success(let url) = r else { return }
             let ok = url.startAccessingSecurityScopedResource()
-            save(model.attempt { try Pictures.shrink(url, side: 900) })
+            if let picture = try? Pictures.shrink(url, side: 900) { save(picture) } else { problem = "அந்தப் படத்தைத் திறக்க முடியவில்லை. That picture cannot be read." }
             if ok { url.stopAccessingSecurityScopedResource() }
         }
     }
@@ -144,7 +151,7 @@ struct SignatureSheet: View {
 
     private func save(_ image: Data?) {
         guard let image else { return }
-        model.attempt { try model.library.setSignature(image, for: profile) }
+        do { try model.library.setSignature(image, for: profile, pin: pin) } catch { problem = error.localizedDescription; pin = ""; return }
         model.reloadProfiles(); dismiss()
     }
 }

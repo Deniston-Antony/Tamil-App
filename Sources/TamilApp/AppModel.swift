@@ -104,8 +104,7 @@ final class AppModel: ObservableObject {
         library = try Library(dictionary: dictionary, folder: folder)
         translator = Translator(folder: AppModel.folder.appending(path: "Translator"), script: helper)
         profiles = try library.profiles()
-        let last = library.setting("profile").flatMap(Int64.init)
-        profile = profiles.first { $0.id == last } ?? profiles.first
+        profile = try library.profileToOpen(last: library.setting("profile").flatMap(Int64.init))
     }
 
     func use(_ profile: Profile?) {
@@ -115,7 +114,8 @@ final class AppModel: ObservableObject {
 
     func reloadProfiles(select: Profile? = nil) {
         profiles = (try? library.profiles()) ?? []
-        use(select.flatMap { s in profiles.first { $0.id == s.id } } ?? profiles.first { $0.id == profile?.id } ?? profiles.first)
+        let id = select?.id ?? profile?.id
+        use(profiles.first { $0.id == id } ?? (try? library.profileToOpen()))
     }
 
     func changed() { version += 1 }

@@ -4,9 +4,11 @@ import Foundation
 
 /// PINs, keys and signatures. Everything here uses Apple's own cryptography.
 enum Signing {
-    static let rounds: UInt32 = 210_000
+    static let shortestPIN = 6
+    /// How often the PIN is mixed, so that each guess takes time. Version 1.0 used the old number.
+    static let rounds: UInt32 = 600_000, oldRounds: UInt32 = 210_000
 
-    static func key(from pin: String, salt: Data) throws -> SymmetricKey {
+    static func key(from pin: String, salt: Data, rounds: UInt32 = rounds) throws -> SymmetricKey {
         var out = [UInt8](repeating: 0, count: 32)
         let secret = Array(pin.utf8).map { Int8(bitPattern: $0) }
         let status = salt.withUnsafeBytes { s in
@@ -46,13 +48,14 @@ enum Signing {
 
 extension Word {
     private struct Content: Encodable {
-        let tamil, also, english, explanation, kind, gender, scientific, country, region, locality, religion, community: String
-        let subjects: [String]
+        let tamil, also, english, explanation, kind, gender, scientific, country, region, locality, religion, community, note, standard, picture: String
+        let meanings, subjects: [String]
     }
 
-    /// The parts an expert signs. Changing any of them cancels the approval.
+    /// What an expert signs: everything the word page says about the word, and its picture. Changing any of it cancels the approval.
     var signedContent: String {
         Library.json(Content(tamil: tamil, also: also, english: english, explanation: explanation, kind: kind.rawValue, gender: gender.rawValue,
-                             scientific: scientific, country: country, region: region, locality: locality, religion: religion, community: community, subjects: subjects))
+                             scientific: scientific, country: country, region: region, locality: locality, religion: religion, community: community,
+                             note: note, standard: standardTamil, picture: picture, meanings: meanings, subjects: subjects))
     }
 }

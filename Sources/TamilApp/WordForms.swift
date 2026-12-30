@@ -131,7 +131,10 @@ struct AddWordPage: View {
             VStack(alignment: .leading, spacing: 16) {
                 PageHeader(title: Page.add.title, note: "உங்கள் ஊரில் பேசும் சொல்லைச் சேருங்கள். ஓர் ஆசிரியர் பிறகு அதைச் சரிபார்ப்பார். Add a word people use where you live. An author checks it afterwards. It stays on this Mac.")
                 if model.profile == nil {
-                    Panel(title: Bilingual("முதலில் உங்கள் பெயர்", "First, your name")) { NewProfile(short: true) }
+                    Panel(title: Bilingual("முதலில் உங்கள் பெயர்", "First, your name")) {
+                        if !model.profiles.isEmpty { Button("உங்கள் பயனரைத் தேர்ந்தெடுங்கள் · Choose your profile") { model.page = .profiles } }
+                        NewProfile(short: true)
+                    }
                 } else {
                     if let saved {
                         Notice(text: Bilingual("“\(saved.tamil)” சேர்க்கப்பட்டது. ஆசிரியருக்குக் காத்திருக்கிறது.", "Added “\(saved.tamil)”. It is waiting for an author. Open it to add a picture, sound or video."), icon: "checkmark.circle.fill", color: .green)

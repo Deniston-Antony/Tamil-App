@@ -139,7 +139,7 @@ struct TranslatePage: View {
             return
         }
         let url = FileManager.default.temporaryDirectory.appending(path: "tamil-pasted.png")
-        if model.attempt({ try png.write(to: url) }) != nil { Task { await read(url) } }
+        if model.attempt({ try png.write(to: url) }) != nil { Task { await read(url); try? FileManager.default.removeItem(at: url) } }
     }
 }
 

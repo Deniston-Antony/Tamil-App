@@ -16,13 +16,13 @@ enum Snapshot {
             do {
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
                 let temporary = FileManager.default.temporaryDirectory.appending(path: "TamilAppSnapshot-\(UUID().uuidString)")
-                defer { try? FileManager.default.removeItem(at: temporary) }
                 let model = try AppModel(dictionary: Start.dictionary, folder: temporary, helper: Start.helper)
                 let people = try prepare(model)
                 for page in Page.allCases where only.isEmpty || only.contains(page.rawValue) {
                     try await take(page, model, people, folder)
                 }
                 await model.translator.stop()
+                try? FileManager.default.removeItem(at: temporary)
                 exit(0)
             } catch { print("snapshot failed:", error.localizedDescription); exit(1) }
         }
@@ -33,7 +33,7 @@ enum Snapshot {
         let l = model.library
         let writer = try l.addProfile(name: "Meena", role: .contributor)
         let author = try l.addProfile(name: "Kannan", role: .author)
-        let expert = try l.addProfile(name: "Priya", role: .expert, group: .engineering, qualification: "B.E. Mechanical", pin: "2468")
+        let expert = try l.addProfile(name: "Priya", role: .expert, group: .engineering, qualification: "B.E. Mechanical", pin: "246810")
         func word(_ tamil: String, _ english: String, _ change: (inout Word) -> Void) throws -> Word {
             var w = Word(); w.tamil = tamil; w.english = english; w.kind = .thing; change(&w)
             return try l.add(w, by: writer)
@@ -47,7 +47,7 @@ enum Snapshot {
             try l.assign(l.approve(w, by: author), to: .engineering, by: author)
         }
         let queue = try l.expertQueue(.engineering)
-        try l.certify(Array(queue.prefix(2)), by: expert, pin: "2468")
+        try l.certify(Array(queue.prefix(2)), by: expert, pin: "246810")
         model.reloadProfiles(select: author)
         return (author, expert)
     }

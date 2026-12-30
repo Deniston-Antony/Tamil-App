@@ -68,6 +68,8 @@ For now all of this happens on one Mac, where people share the app through profi
 
 Words, pictures, profiles and certificates stay on your Mac, in `~/Library/Application Support/Tamil App`. The app has no account and no tracking. It goes online only to fetch pictures and recordings from Wikimedia Commons as you look at them, and to check a scientific name with GBIF when you press the button. Translation never leaves your Mac.
 
+Profiles and PINs keep the roles apart when several people share the app. They do not protect your words from someone who can already use your Mac account.
+
 Profiles do not ask for anyone's religion or community. Words that insult people are hidden unless an author chooses to show them.
 
 ## Planned

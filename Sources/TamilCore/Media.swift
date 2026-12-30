@@ -32,6 +32,7 @@ extension Library {
                 throw AppError.problem("காணொளி 60 வினாடிக்கு மேல் இருக்கக் கூடாது. Please choose a video of 60 seconds or less.")
             }
             guard let export = AVAssetExportSession(asset: asset, presetName: AVAssetExportPreset960x540) else { throw AppError.problem("That video cannot be read.") }
+            export.metadataItemFilter = .forSharing()  // leaves out where the video was taken
             try await export.export(to: target, as: .mp4)
         } else {
             throw AppError.problem("Please choose a picture, sound or video file.")

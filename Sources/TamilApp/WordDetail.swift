@@ -159,20 +159,22 @@ struct WordDetail: View {
         }
     }
 
-    private func add(_ url: URL) {
+    /// - Parameter temporary: true for a new recording, which is not needed any more once the app has its copy.
+    private func add(_ url: URL, temporary: Bool = false) {
         guard let who = model.profile else { model.page = .profiles; return }
         busy = true
         Task {
             let access = url.startAccessingSecurityScopedResource()
             await model.attempt { try await model.library.addMedia(url, to: word, by: who) }
             if access { url.stopAccessingSecurityScopedResource() }
+            if temporary { try? FileManager.default.removeItem(at: url) }
             busy = false; model.changed()
         }
     }
 
     private func record() async {
         guard model.profile != nil else { model.page = .profiles; return }
-        if sound.recording { if let url = sound.finishRecording() { add(url) } } else { await model.attempt { try await sound.startRecording() } }
+        if sound.recording { if let url = sound.finishRecording() { add(url, temporary: true) } } else { await model.attempt { try await sound.startRecording() } }
     }
 
     @ViewBuilder private var pair: some View {

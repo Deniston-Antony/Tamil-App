@@ -85,7 +85,9 @@ struct RootView: View {
                 Button { model.page = .profiles } label: {
                     HStack {
                         Image(systemName: "person.crop.circle.fill").font(.title2).foregroundStyle(Color.peacock)
-                        if let p = model.profile { TwoLines(text: Bilingual(p.name, p.role.title.line)) } else { TwoLines(text: Bilingual("பயனரை உருவாக்கு", "Create a profile")) }
+                        if let p = model.profile { TwoLines(text: Bilingual(p.name, p.role.title.line)) } else {
+                            TwoLines(text: model.profiles.isEmpty ? Bilingual("பயனரை உருவாக்கு", "Create a profile") : Bilingual("பயனரைத் தேர்ந்தெடு", "Choose a profile"))
+                        }
                         Spacer()
                     }
                     .contentShape(Rectangle())

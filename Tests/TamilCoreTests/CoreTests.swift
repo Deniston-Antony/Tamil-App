@@ -1,5 +1,6 @@
 import AppKit
 import AVFoundation
+import CryptoKit
 import Foundation
 import PDFKit
 import Testing
@@ -125,6 +126,11 @@ func message(_ work: () throws -> Void) -> String {
         #expect(try l.search(WordFilter(text: "தக்காளி", kinds: [.plant])).words.first?.scientific == "Solanum lycopersicum")
         #expect(try l.search(WordFilter(text: "நாற்காலி", kinds: [.thing])).words.first?.picture.isEmpty == false)
     }
+    @Test(.timeLimit(.minutes(1))) func aWholePageInTheSearchBoxIsNoProblem() throws {
+        let start = Date.now
+        _ = try library.search(WordFilter(text: String(repeating: "a ", count: 3000)))
+        #expect(Date.now.timeIntervalSince(start) < 10)
+    }
     @Test func insultingWordsAreHiddenButCounted() throws {
         let row = try #require(try library.db.rows("SELECT tamil FROM base.entry WHERE insulting = 1 LIMIT 1").first)
         let result = try library.search(WordFilter(text: row.string("tamil")))
@@ -152,8 +158,8 @@ func message(_ work: () throws -> Void) -> String {
         library = try newLibrary()
         contributor = try library.addProfile(name: "Meena", role: .contributor)
         author = try library.addProfile(name: "Kannan", role: .author)
-        engineer = try library.addProfile(name: "Priya", role: .expert, group: .engineering, qualification: "B.E. Mechanical", pin: "2468")
-        doctor = try library.addProfile(name: "Arun", role: .expert, group: .medicine, qualification: "M.B.B.S.", pin: "1357")
+        engineer = try library.addProfile(name: "Priya", role: .expert, group: .engineering, qualification: "B.E. Mechanical", pin: "246810")
+        doctor = try library.addProfile(name: "Arun", role: .expert, group: .medicine, qualification: "M.B.B.S.", pin: "135790")
     }
     func sample(_ tamil: String = "சோதனைச்சொல்", _ english: String = "test word") -> Word {
         var w = Word(); w.tamil = tamil; w.english = english; w.kind = .thing
@@ -210,7 +216,7 @@ func message(_ work: () throws -> Void) -> String {
         try library.approve(w, by: author)
         try library.assign(w, to: .engineering, by: author)
         #expect(try library.expertQueue(.engineering).count == 1 && library.expertQueue(.medicine).isEmpty)
-        #expect(message { try library.certify([w], by: doctor, pin: "1357") }.contains("not waiting"))
+        #expect(message { try library.certify([w], by: doctor, pin: "135790") }.contains("not waiting"))
         #expect(message { try library.certify([w], by: author, pin: "") }.contains("expert"))
         #expect(message { try library.certify([w], by: engineer, pin: "0000") }.contains("PIN"))
         #expect(try library.certificates().isEmpty)
@@ -218,14 +224,14 @@ func message(_ work: () throws -> Void) -> String {
         #expect(try library.word(w.key)?.status == .sentBack)
     }
     @Test func expertsNeedAPinAndQualification() {
-        #expect(message { try library.addProfile(name: "X", role: .expert, group: .science, qualification: "PhD", pin: "12") }.contains("PIN"))
-        #expect(message { try library.addProfile(name: "X", role: .expert, group: .science, pin: "1234") }.contains("qualification"))
+        #expect(message { try library.addProfile(name: "X", role: .expert, group: .science, qualification: "PhD", pin: "12345") }.contains("PIN"))
+        #expect(message { try library.addProfile(name: "X", role: .expert, group: .science, pin: "123456") }.contains("qualification"))
         #expect(message { try library.addProfile(name: " ", role: .author) }.contains("name"))
     }
     @Test func certificatesAreSignedAndTamperingIsNoticed() throws {
         let one = try library.assign(library.approve(library.add(sample("தாங்கி உருளை", "roller bearing"), by: contributor), by: author), to: .engineering, by: author)
         let two = try library.assign(library.approve(library.add(sample("சுழலி", "turbine"), by: contributor), by: author), to: .engineering, by: author)
-        let c = try library.certify([one, two], by: engineer, pin: "2468", at: Date(timeIntervalSince1970: 1_785_000_000))
+        let c = try library.certify([one, two], by: engineer, pin: "246810", at: Date(timeIntervalSince1970: 1_785_000_000))
         #expect(c.number == "TA-2026-0001" && c.words == 2)
         #expect(try library.word(one.key)?.status == .certified)
         guard case .valid(let number, let expert, _, _) = try library.check(one) else { Issue.record("signature should be valid"); return }
@@ -244,11 +250,11 @@ func message(_ work: () throws -> Void) -> String {
         #expect(try library.check(two) == .changed(number: c.number))
         #expect(try library.stillValid(c) == 0)
         // Signing again gives a new certificate.
-        #expect(try library.certify([edited], by: engineer, pin: "2468", at: Date(timeIntervalSince1970: 1_785_000_000)).number == "TA-2026-0002")
+        #expect(try library.certify([edited], by: engineer, pin: "246810", at: Date(timeIntervalSince1970: 1_785_000_000)).number == "TA-2026-0002")
         guard case .valid = try library.check(edited) else { Issue.record("new signature should be valid"); return }
         try library.removeProfile(engineer)
         #expect(try library.certificates().count == 2 && !library.profiles().contains { $0.id == engineer.id })
-        #expect(message { try library.certify([two], by: engineer, pin: "2468") } != "")
+        #expect(message { try library.certify([two], by: engineer, pin: "246810") } != "")
     }
     @Test func longCertificatesSayNotOfficialOnEveryPage() throws {
         let words = (1...70).map { i in sample("சொல் \(i)", "word number \(i) with a longer English meaning to fill the line") }
@@ -258,9 +264,54 @@ func message(_ work: () throws -> Void) -> String {
         for i in 0..<pdf.pageCount { #expect(pdf.page(at: i)?.string?.contains("NOT AN OFFICIAL CERTIFICATION") == true) }
         #expect(pdf.string?.contains("word number 70") == true)
     }
-    @Test func pinIsNotStored() throws {
+    /// Signs one word and returns it with its certificate.
+    func signed() throws -> (word: Word, certificate: Certificate) {
+        let w = try library.assign(library.approve(library.add(sample("சுழலி", "turbine"), by: contributor), by: author), to: .engineering, by: author)
+        return (w, try library.certify([w], by: engineer, pin: "246810"))
+    }
+    @Test(arguments: [("turbine", "engineering"), ("catheter", "medicine"), ("heart", nil)]) func theWordPageShowsTheCorrectedMeaning(text: String, group: String?) throws {
+        var w = try #require(try library.search(WordFilter(text: text, group: group)).words.first { group != nil || $0.meanings.count > 1 })
+        #expect(try library.approve(w, by: author).meanings == w.meanings)  // nothing corrected, nothing changed
+        w = try #require(try library.word(w.key)); w.english = "first meaning; second meaning"
+        let corrected = try library.approve(w, by: author)
+        #expect(corrected.english == "first meaning; second meaning" && corrected.meanings == ["first meaning", "second meaning"])
+        #expect(try library.word(w.key)?.meanings == ["first meaning", "second meaning"])
+    }
+    @Test(arguments: ["meanings = '[\"pump\"]'", "note = 'x'", "picture = 'Pump.jpg'", "standard_tamil = 'பம்பு'", "explanation = 'x'"]) func theSignatureCoversWhatThePageShows(change: String) throws {
+        let (w, c) = try signed()
+        #expect(try library.stillValid(c) == 1)
+        try library.db.exec("UPDATE word SET \(change)")
+        #expect(try library.check(w) == .changed(number: c.number) && library.stillValid(c) == 0)
+    }
+    @Test func falseCertificatesAreNoticed() throws {
+        let (w, c) = try signed()
+        try library.db.exec("UPDATE certificate SET expert = 'Somebody Else'")
+        #expect(try library.stillValid(c) == 0)
+        try library.db.exec("UPDATE certificate SET expert = 'Priya'")
+        #expect(try library.stillValid(c) == 1)
+        // The same words, signed with a key that is not the expert's.
+        let row = try #require(try library.db.rows("SELECT payload FROM approval").first), other = Curve25519.Signing.PrivateKey()
+        try library.db.rows("UPDATE approval SET signature = ?, public_key = ?", [try other.signature(for: Data(row.string("payload").utf8)), other.publicKey.rawRepresentation])
+        #expect(try library.check(w) == .changed(number: c.number))
+    }
+    @Test func aPinCannotBeWalkedAround() throws {
+        #expect(try library.profileToOpen(last: engineer.id)?.id == contributor.id)
+        #expect(try library.profileToOpen(last: author.id)?.id == author.id)
+        try library.removeProfile(contributor); try library.removeProfile(author)
+        #expect(try library.profileToOpen(last: engineer.id) == nil)
+        #expect(message { try library.setSignature(Data([1]), for: engineer, pin: "000000") }.contains("PIN"))
+        #expect(try library.profiles().first { $0.id == engineer.id }?.signature == nil)
+        try library.setSignature(Data([1]), for: engineer, pin: "246810")
+        #expect(try library.profiles().first { $0.id == engineer.id }?.signature == Data([1]))
+    }
+    @Test func pinsFromTheFirstVersionStillWork() throws {
+        let salt = Signing.newSalt(), key = try Signing.key(from: "2468", salt: salt, rounds: Signing.oldRounds)
+        try library.db.rows("UPDATE profile SET pin_salt = ?, pin_check = ?, sealed_key = ? WHERE id = ?", [salt, Signing.check(key), try Signing.seal(Curve25519.Signing.PrivateKey(), with: key), engineer.id])
         #expect(try library.isRight(pin: "2468", for: engineer) && !library.isRight(pin: "2469", for: engineer))
-        for row in try library.db.rows("SELECT * FROM profile") { for v in row.columns.values { #expect(v != .text("2468") && v != .blob(Data("2468".utf8))) } }
+    }
+    @Test func pinIsNotStored() throws {
+        #expect(try library.isRight(pin: "246810", for: engineer) && !library.isRight(pin: "246811", for: engineer))
+        for row in try library.db.rows("SELECT * FROM profile") { for v in row.columns.values { #expect(v != .text("246810") && v != .blob(Data("246810".utf8))) } }
     }
     @Test func editsSurviveReopening() throws {
         let w = try library.add(sample(), by: contributor)
@@ -292,6 +343,8 @@ func message(_ work: () throws -> Void) -> String {
         #expect(try await library.addMedia(tone, to: word, by: who).type == .audio)
         let video = try await library.addMedia(short, to: word, by: who)
         #expect(video.type == .video && video.file.pathExtension == "mp4" && FileManager.default.fileExists(atPath: video.file.path))
+        let before = try await Self.place(short), after = try await Self.place(video.file)
+        #expect(before != nil && after == nil)  // where it was taken is left out
         await #expect(throws: AppError.self) { try await library.addMedia(long, to: word, by: who) }
         #expect(try library.media(for: word).map(\.type) == [.audio, .video])
     }
@@ -301,8 +354,15 @@ func message(_ work: () throws -> Void) -> String {
         for i in 0..<11_025 { buffer.floatChannelData![0][i] = sin(Float(i) * 0.125) * 0.2 }
         try AVAudioFile(forWriting: url, settings: format.settings).write(from: buffer)
     }
+    static func place(_ url: URL) async throws -> String? {
+        for item in try await AVURLAsset(url: url).load(.metadata) { if let s = try await item.load(.stringValue), s.contains("+09.9252") { return s } }
+        return nil
+    }
     static func writeVideo(to url: URL, seconds: Int) async throws {
         let writer = try AVAssetWriter(outputURL: url, fileType: .mov)
+        let place = AVMutableMetadataItem()
+        place.identifier = .quickTimeMetadataLocationISO6709; place.dataType = kCMMetadataBaseDataType_UTF8 as String; place.value = "+09.9252+078.1198/" as NSString
+        writer.metadata = [place]
         let input = AVAssetWriterInput(mediaType: .video, outputSettings: [AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 320, AVVideoHeightKey: 180])
         let frames = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: nil)
         writer.add(input); writer.startWriting(); writer.startSession(atSourceTime: .zero)

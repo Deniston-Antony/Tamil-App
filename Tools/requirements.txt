@@ -1,8 +1,37 @@
 # For the translator and the Tamil picture reader. setup.sh installs these in the app's own folder, apart from the rest of your Mac.
+# The fingerprints (--hash) make sure that pip only installs the exact files that were published for these versions.
 # These versions were tested together. They need Python 3.12 or newer and a Mac with Apple silicon.
-ctranslate2==4.9.5
-sentencepiece==0.2.3
-tesserocr==2.13.0
-pillow==13.0.0
-numpy==2.6.0
-pyyaml==6.0.5
+ctranslate2==4.9.5 \
+    --hash=sha256:24541fb4782c0f3f4dea5fcdaa6cbcac07a8968143685fd92adbe62fd297ee64 \
+    --hash=sha256:4e57c07665b59ee9d7a70f37467663c8f0926565b18a7088f47c01eafd5aaa34 \
+    --hash=sha256:c59725e7cf2d1766c8449af9b1e369aeff1f0658360e72d7288b7e2ed5fd6582 \
+    --hash=sha256:eae12be4d6151894e83a04cb35e8b11f9867b5cf3efe6b90c12d950992687f86
+sentencepiece==0.2.3 \
+    --hash=sha256:9b39b16b889c9d3be4f00f1a0a4283ee81ad8af745d48023e5ab18c724019c08 \
+    --hash=sha256:80fe42d6ecd3860ee43327de31687f222af8e93f7d66e248d241cf9a0466eb73 \
+    --hash=sha256:ba4dfdbb2972e42d01ad32fe03788717e94d92830f981b7895835e65bfe92b2c \
+    --hash=sha256:0ef20da5e56faff98bfcd1eb78c9abedc10253035051ab34e0c4be22734390ef
+tesserocr==2.13.0 \
+    --hash=sha256:9a172c4ec8d2eca0236bac569c8355a11b7210e34b3bc41c0d9874b9b3b19b8f \
+    --hash=sha256:99ab3cca8197b15a5bea31bd1bcabf60577f7ec5252c20b0a7eb7ffbcd72a1c3 \
+    --hash=sha256:093cb92ad8afa5f4475a278d9ac06b38dccb457c86e94aad5aced251c5dc79bb \
+    --hash=sha256:525fc8acd7ef663fdb3672191942ceb8dcd94e01aabb74bb6160b277fb77f2c2
+pillow==13.0.0 \
+    --hash=sha256:fc481f742ccda20e9ed760b8f978dff50f2a4e9bc253ac167fb0a05b0783ef52 \
+    --hash=sha256:f11a3c1358bb3c68012a7b1f41b223c3db9f7bfde90b481df028cfe1c3363313 \
+    --hash=sha256:d9b0a2bee3f3e03e9f29057aedb807dbf1e1d96ee1b9d0f422d9db6c8583271d \
+    --hash=sha256:04a63720f79e22fd54d897c233a68314c50ca0603360f54ce2bd5db8f0f43782
+numpy==2.6.0 \
+    --hash=sha256:bc887a595883e76606346ba6e2b8430dd42fe60489ab65d0b27ad7d0de845678 \
+    --hash=sha256:d1d547b9a856331708e9d722ff6c291d93b79730d27103513b63590e186befeb \
+    --hash=sha256:9eeeceb4fb03730bd7358406e5fcb4a8a8d9a4dd132a0aa0ba929bcdff4e4d62 \
+    --hash=sha256:fbc338f1c27a76fa66412bd5fb8673ed1e55294463dda15a49deaf59aeec2fa0 \
+    --hash=sha256:683d2fc7d9362f0f84911715ba01489b2f39bad8afede38259987926abc66dad \
+    --hash=sha256:d96563acaea8c14c3a68de06b2c9c89bea6a684add558b2e1397f569b83e63f5 \
+    --hash=sha256:13fb1887343a0aa9239d10098b9d56d0ac3cd88ddfa42327b81ab5816e41342d \
+    --hash=sha256:8d668b48a8562c54233a5d0a911e3e0da3a687cefbb00a754baed77777dd1f74
+pyyaml==6.0.5 \
+    --hash=sha256:33484b3c959ab405a3b120f664b0d8eb6aeae302b4e3fe3eab0e558d9eac7b5c \
+    --hash=sha256:a4b16f83777eef76db37cc56ff6a00db7a9fd140e3b3eac8e3c10ba8bde7fe9b \
+    --hash=sha256:cc7d000b00dad317f2a7498e5a1dad502aab02e1e174e6bd209e9c7b4eaece4b \
+    --hash=sha256:898692e16e960e3fc48a300f4b005b89041eb6381cfbf09a9fdfc8cdbb03daac

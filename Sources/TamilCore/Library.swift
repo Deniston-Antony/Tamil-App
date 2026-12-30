@@ -145,7 +145,7 @@ public final class Library: @unchecked Sendable {
 
     public func search(_ filter: WordFilter, limit: Int = 200) throws -> SearchResult {
         let text = TamilText.tidy(filter.text)
-        let tokens = TamilText.words(in: text)
+        let tokens = TamilText.words(in: text).prefix(12)  // enough for any entry; a whole page of text would take minutes
         var result = SearchResult()
         if !text.isEmpty && tokens.isEmpty { return result }
 
