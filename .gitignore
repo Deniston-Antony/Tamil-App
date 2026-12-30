@@ -1,0 +1,12 @@
+# Made by build.sh and swift
+.build/
+.swiftpm/
+build/
+__pycache__/
+*.pyc
+
+# Words, profiles and certificates belong on your own Mac, not here
+*.sqlite
+*.sqlite-*
+
+.DS_Store

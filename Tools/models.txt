@@ -1,0 +1,17 @@
+# Files that setup.sh downloads for the translator: SHA-256 checksum, file, address. Each address names an exact version.
+# English to Tamil: IndicTrans2 by AI4Bharat (MIT), converted for CTranslate2 by zaidwhys.
+fd782624788113fe180ddc1b8973919be65a77aa5654ef6edf96b6910b20b1a9 en-ta/config.json https://huggingface.co/zaidwhys/indictrans2-en-indic-dist-200M-ct2-int8/resolve/abf8512c45febe9cc9fbb30ee781bb3be4f18956/config.json
+3cedc5cbcc740369b76201942a0f096fec7287fee039b55bdb956f301235b914 en-ta/model.SRC https://huggingface.co/zaidwhys/indictrans2-en-indic-dist-200M-ct2-int8/resolve/abf8512c45febe9cc9fbb30ee781bb3be4f18956/model.SRC
+ac9257c8e76b8b607705b959cc3d075656ea33032f7a974e467b8941df6e98d4 en-ta/model.TGT https://huggingface.co/zaidwhys/indictrans2-en-indic-dist-200M-ct2-int8/resolve/abf8512c45febe9cc9fbb30ee781bb3be4f18956/model.TGT
+db69a05542e4af09355a524cd9dd421b5276d99a00e6cb29f0ff330dd4c2c9b6 en-ta/source_vocabulary.json https://huggingface.co/zaidwhys/indictrans2-en-indic-dist-200M-ct2-int8/resolve/abf8512c45febe9cc9fbb30ee781bb3be4f18956/source_vocabulary.json
+2f0150b3d759c0fd58cbbcf17ee7caf34d3f19e59fc0ec5d7d7fb7508eddfa0b en-ta/target_vocabulary.json https://huggingface.co/zaidwhys/indictrans2-en-indic-dist-200M-ct2-int8/resolve/abf8512c45febe9cc9fbb30ee781bb3be4f18956/target_vocabulary.json
+c2cbf665f6a11655291641f6cf4bf047bd86bdec0c7ea368f948bc8a01b27c8d en-ta/model.bin https://huggingface.co/zaidwhys/indictrans2-en-indic-dist-200M-ct2-int8/resolve/abf8512c45febe9cc9fbb30ee781bb3be4f18956/model.bin
+# Tamil to English: IndicTrans2 by AI4Bharat (MIT), converted for CTranslate2 by manasdutta04.
+8f6496adfc930cbfecbe8281112197705c488fab47d34b4829b06d7f478909af ta-en/config.json https://huggingface.co/manasdutta04/indictrans2-indic-en-dist-200M-ct2/resolve/42a77c8d182f005185f2b56e57cce2a252a2a928/config.json
+ac9257c8e76b8b607705b959cc3d075656ea33032f7a974e467b8941df6e98d4 ta-en/model.SRC https://huggingface.co/manasdutta04/indictrans2-indic-en-dist-200M-ct2/resolve/42a77c8d182f005185f2b56e57cce2a252a2a928/model.SRC
+3cedc5cbcc740369b76201942a0f096fec7287fee039b55bdb956f301235b914 ta-en/model.TGT https://huggingface.co/manasdutta04/indictrans2-indic-en-dist-200M-ct2/resolve/42a77c8d182f005185f2b56e57cce2a252a2a928/model.TGT
+2ff49c008d38db52374040405d7e44d15b5397355307defdb2896b4b0135a7bf ta-en/source_vocabulary.json https://huggingface.co/manasdutta04/indictrans2-indic-en-dist-200M-ct2/resolve/42a77c8d182f005185f2b56e57cce2a252a2a928/source_vocabulary.json
+7dabfabf69dd1cf567dac17f01528f0e38e71bbf0ba78287cb60697ca1346a39 ta-en/target_vocabulary.json https://huggingface.co/manasdutta04/indictrans2-indic-en-dist-200M-ct2/resolve/42a77c8d182f005185f2b56e57cce2a252a2a928/target_vocabulary.json
+f6d84c3a17072d086407cff4dfca08cf444a2fb550b2ba8589d3fb10d62d1201 ta-en/model.bin https://huggingface.co/manasdutta04/indictrans2-indic-en-dist-200M-ct2/resolve/42a77c8d182f005185f2b56e57cce2a252a2a928/model.bin
+# Reading Tamil in pictures: Tesseract's best Tamil data (Apache 2.0).
+4b9ce85987f629dd31eaf87443a1646452a43cdf91fcf05e017382ad595dcb9e tam.traineddata https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/tam.traineddata

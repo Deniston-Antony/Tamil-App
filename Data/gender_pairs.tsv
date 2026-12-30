@@ -1,0 +1,53 @@
+kind	english	common	male	male_english	female	female_english
+person	student	மாணவர்	மாணவன்	male student	மாணவி	female student
+person	teacher	ஆசிரியர்	ஆசிரியர்	teacher	ஆசிரியை	female teacher
+person	actor	நடிகர்	நடிகர்	actor	நடிகை	actress
+person	leader	தலைவர்	தலைவன்	male leader	தலைவி	female leader
+person	child of	பிள்ளை	மகன்	son	மகள்	daughter
+person	elder sibling		அண்ணன்	elder brother	அக்கா	elder sister
+person	younger sibling		தம்பி	younger brother	தங்கை	younger sister
+person	parent (everyday)		அப்பா	dad	அம்மா	mum
+person	parent	பெற்றோர்	தந்தை	father	தாய்	mother
+person	grandparent		தாத்தா	grandfather	பாட்டி	grandmother
+person	uncle and aunt		மாமா	uncle (mother's side)	அத்தை	aunt (father's side)
+person	father's younger brother and his wife		சித்தப்பா	father's younger brother	சித்தி	mother's younger sister
+person	father's elder brother and his wife		பெரியப்பா	father's elder brother	பெரியம்மா	mother's elder sister
+person	spouse	வாழ்க்கைத் துணை	கணவன்	husband	மனைவி	wife
+person	child-in-law		மருமகன்	son-in-law	மருமகள்	daughter-in-law
+person	grandchild	பேரக்குழந்தை	பேரன்	grandson	பேத்தி	granddaughter
+person	young child	சிறுவர்	சிறுவன்	boy	சிறுமி	girl
+person	monarch	அரசர்	அரசன்	king	அரசி	queen
+person	monarch's child		இளவரசன்	prince	இளவரசி	princess
+person	companion	தோழர்	தோழன்	male companion	தோழி	female companion
+person	friend	நண்பர்	நண்பன்	male friend	நண்பி	female friend
+person	lover	காதலர்	காதலன்	male lover	காதலி	female lover
+person	singer	பாடகர்	பாடகன்	male singer	பாடகி	female singer
+person	old person	கிழவர்	கிழவன்	old man	கிழவி	old woman
+person	sibling		சகோதரன்	brother	சகோதரி	sister
+person	sportsperson, warrior	வீரர்	வீரன்	male warrior, sportsman	வீராங்கனை	female warrior, sportswoman
+person	first, principal	முதல்வர்	முதல்வன்	man who is first	முதல்வி	woman who is first
+person	one person	ஒருவர்	ஒருவன்	one man	ஒருத்தி	one woman
+person	person getting married	மணமக்கள்	மணமகன்	bridegroom	மணமகள்	bride
+person	human	மனிதர்	ஆண்	man, male	பெண்	woman, female
+person	poet	கவிஞர்	கவிஞன்	male poet	கவிதாயினி	female poet
+person	partner		துணைவன்	male partner	துணைவி	female partner
+animal	elephant	யானை	களிறு	bull elephant	பிடி	cow elephant
+animal	cattle	மாடு	காளை	bull	பசு	cow
+animal	chicken	கோழி	சேவல்	rooster	பெட்டைக்கோழி	hen
+animal	buffalo	எருமை	எருமைக்கடா	bull buffalo	பெண் எருமை	cow buffalo
+animal	goat	ஆடு	கிடா	male goat, ram	பெட்டை ஆடு	female goat, ewe
+animal	deer	மான்	கலைமான்	stag	பிணைமான்	doe
+animal	monkey	குரங்கு	கடுவன்	male monkey	மந்தி	female monkey
+animal	peafowl	மயில்	ஆண் மயில்	peacock	பெண் மயில்	peahen
+animal	horse	குதிரை	ஆண் குதிரை	stallion	பெண் குதிரை	mare
+animal	donkey	கழுதை	ஆண் கழுதை	male donkey	பெட்டைக் கழுதை	female donkey
+animal	dog	நாய்	ஆண் நாய்	male dog	பெட்டை நாய்	female dog
+animal	cat	பூனை	கடுவன் பூனை	tomcat	பெட்டைப் பூனை	female cat
+animal	lion	சிங்கம்	ஆண் சிங்கம்	lion	பெண் சிங்கம்	lioness
+animal	tiger	புலி	ஆண் புலி	male tiger	பெண் புலி	tigress
+animal	pig	பன்றி	ஆண் பன்றி	boar	பெண் பன்றி	sow
+animal	duck	வாத்து	ஆண் வாத்து	drake	பெண் வாத்து	female duck
+animal	rabbit	முயல்	ஆண் முயல்	male rabbit	பெண் முயல்	female rabbit
+animal	pigeon	புறா	ஆண் புறா	male pigeon	பெண் புறா	female pigeon
+animal	koel	குயில்	ஆண் குயில்	male koel	பெண் குயில்	female koel
+animal	camel	ஒட்டகம்	ஆண் ஒட்டகம்	male camel	பெண் ஒட்டகம்	female camel

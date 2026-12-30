@@ -1,0 +1,8 @@
+# For the translator and the Tamil picture reader. setup.sh installs these in the app's own folder, apart from the rest of your Mac.
+# These versions were tested together. They need Python 3.12 or newer and a Mac with Apple silicon.
+ctranslate2==4.9.5
+sentencepiece==0.2.3
+tesserocr==2.13.0
+pillow==13.0.0
+numpy==2.6.0
+pyyaml==6.0.5
